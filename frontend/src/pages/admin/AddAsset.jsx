@@ -25,8 +25,6 @@ const AddAsset = () => {
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
     const [success, setSuccess] = useState("");
-
-    // Update form values
     const handleChange = (e) => {
 
         const { name, value } = e.target;
@@ -38,7 +36,6 @@ const AddAsset = () => {
 
     };
 
-    // Validate form before sending to backend
     const validateForm = () => {
 
         const {
@@ -87,7 +84,6 @@ const AddAsset = () => {
 
     };
 
-    // Submit new asset
     const handleSubmit = async (e) => {
 
         e.preventDefault();
@@ -117,7 +113,6 @@ const AddAsset = () => {
                 response.data.message || "Asset added successfully."
             );
 
-            // Navigate to asset list after successful creation
             setTimeout(() => {
                 navigate("/admin/assets");
             }, 1000);
@@ -175,7 +170,6 @@ const AddAsset = () => {
 
                             <div className="form-grid">
 
-                                {/* Asset Tag */}
 
                                 <div className="form-group">
 
@@ -192,7 +186,6 @@ const AddAsset = () => {
 
                                 </div>
 
-                                {/* Asset Type */}
 
                                 <div className="form-group">
 
@@ -209,8 +202,6 @@ const AddAsset = () => {
 
                                 </div>
 
-                                {/* Brand */}
-
                                 <div className="form-group">
 
                                     <label>Brand *</label>
@@ -225,8 +216,6 @@ const AddAsset = () => {
                                     />
 
                                 </div>
-
-                                {/* Model */}
 
                                 <div className="form-group">
 
@@ -243,7 +232,6 @@ const AddAsset = () => {
 
                                 </div>
 
-                                {/* Serial Number */}
 
                                 <div className="form-group">
 
@@ -260,7 +248,6 @@ const AddAsset = () => {
 
                                 </div>
 
-                                {/* Purchase Date */}
 
                                 <div className="form-group">
 
@@ -276,8 +263,6 @@ const AddAsset = () => {
                                     />
 
                                 </div>
-
-                                {/* Cost */}
 
                                 <div className="form-group">
 
@@ -296,7 +281,6 @@ const AddAsset = () => {
 
                                 </div>
 
-                                {/* Warranty Expiry */}
 
                                 <div className="form-group">
 
@@ -315,7 +299,6 @@ const AddAsset = () => {
 
                             </div>
 
-                            {/* Error message */}
 
                             {error && (
 
@@ -325,7 +308,6 @@ const AddAsset = () => {
 
                             )}
 
-                            {/* Success message */}
 
                             {success && (
 
@@ -334,8 +316,6 @@ const AddAsset = () => {
                                 </div>
 
                             )}
-
-                            {/* Form buttons */}
 
                             <div className="form-actions">
 

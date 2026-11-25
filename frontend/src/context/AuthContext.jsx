@@ -14,7 +14,6 @@ export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
-    // Check existing login session when application starts
     useEffect(() => {
 
         const checkLogin = async () => {
@@ -40,7 +39,6 @@ export const AuthProvider = ({ children }) => {
 
     }, []);
 
-    // Login
     const login = async (email, password) => {
 
         const response = await api.post("/auth/login", {
@@ -53,7 +51,6 @@ export const AuthProvider = ({ children }) => {
         return response.data.user;
     };
 
-    // Logout
     const logout = async () => {
 
         try {
@@ -85,7 +82,6 @@ export const AuthProvider = ({ children }) => {
     );
 };
 
-// Custom hook
 export const useAuth = () => {
 
     return useContext(AuthContext);

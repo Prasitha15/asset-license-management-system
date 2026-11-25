@@ -4,13 +4,11 @@ const { db } = require("../config/db");
 const getAuditLogs = async (req, res) => {
     try {
 
-        // Get page number from query parameters
         const page = Math.max(
             1,
             parseInt(req.query.page, 10) || 1
         );
 
-        // Number of records per page
         const limit = Math.min(
             100,
             Math.max(1, parseInt(req.query.limit, 10) || 10)
@@ -18,8 +16,6 @@ const getAuditLogs = async (req, res) => {
 
         const offset = (page - 1) * limit;
 
-
-        // Get total number of audit records
         const [countResult] = await db.query(`
             SELECT COUNT(*) AS total
             FROM audit_logs
@@ -27,8 +23,6 @@ const getAuditLogs = async (req, res) => {
 
         const totalRecords = Number(countResult[0].total);
 
-
-        // Fetch audit records with user details
         const [logs] = await db.query(`
             SELECT
                 al.id,

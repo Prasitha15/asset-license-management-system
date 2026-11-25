@@ -16,11 +16,9 @@ const {
 
 router.use(verifyToken);
 
-// Employee
 router.post("/", allowRoles("EMPLOYEE"), reportIssue);
 router.get("/my", allowRoles("EMPLOYEE"), getMyIssues);
 
-// Admin
 router.get("/", allowRoles("ADMIN"), getAllIssues);
 router.patch("/:id/status", allowRoles("ADMIN"), updateIssueStatus);
 

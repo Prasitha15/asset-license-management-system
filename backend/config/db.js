@@ -14,7 +14,6 @@ const db = mysql.createPool({
     queueLimit: 0
 });
 
-// Test database connection
 async function testConnection() {
     try {
         const connection = await db.getConnection();

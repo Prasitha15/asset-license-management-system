@@ -13,8 +13,6 @@ const {
 
 
 router.use(verifyToken);
-
-// Only Admin can view organization-wide alerts
 router.get(
     "/",
     allowRoles("ADMIN"),

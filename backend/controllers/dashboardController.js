@@ -1,14 +1,9 @@
 
 const { db } = require("../config/db");
 
-// ======================================
-// ADMIN DASHBOARD
-// ======================================
-
 const getAdminDashboard = async (req, res) => {
     try {
 
-        // 1. Asset statistics
         const [assetStats] = await db.query(`
             SELECT
                 COUNT(*) AS total_assets,
@@ -41,10 +36,6 @@ const getAdminDashboard = async (req, res) => {
             FROM assets
         `);
 
-
-        // 2. License seat statistics
-        // Only active, non-expired licenses are counted.
-
         const [licenseStats] = await db.query(`
             SELECT
                 COALESCE(SUM(total_seats), 0) AS total_seats,
@@ -69,8 +60,6 @@ const getAdminDashboard = async (req, res) => {
 
         const availableSeats = totalSeats - usedSeats;
 
-
-        // 3. Upcoming hardware warranty expiries
         const [warrantyAlerts] = await db.query(`
             SELECT
                 id,
@@ -93,8 +82,6 @@ const getAdminDashboard = async (req, res) => {
             ORDER BY warranty_expiry ASC
         `);
 
-
-        // 4. Upcoming license expiries
         const [licenseAlerts] = await db.query(`
             SELECT
                 id,
@@ -116,8 +103,6 @@ const getAdminDashboard = async (req, res) => {
             ORDER BY expiry_date ASC
         `);
 
-
-        // 5. Already expired licenses
         const [expiredLicenses] = await db.query(`
             SELECT
                 id,
@@ -164,22 +149,11 @@ const getAdminDashboard = async (req, res) => {
         });
     }
 };
-
-
-// ======================================
-// EMPLOYEE DASHBOARD
-// ======================================
-
 const getEmployeeDashboard = async (req, res) => {
     try {
 
-        // Get logged-in employee ID from JWT
-        // Do not accept employee ID from the frontend.
-
         const employeeId = req.user.userId;
 
-
-        // 1. Get employee's currently assigned assets
         const [assets] = await db.query(`
             SELECT
                 a.id,
@@ -203,8 +177,6 @@ const getEmployeeDashboard = async (req, res) => {
             ORDER BY aa.assigned_on DESC
         `, [employeeId]);
 
-
-        // 2. Get employee's currently assigned licenses
         const [licenses] = await db.query(`
             SELECT
                 l.id,
@@ -252,8 +224,6 @@ const getEmployeeDashboard = async (req, res) => {
         });
     }
 };
-
-
 module.exports = {
     getAdminDashboard,
     getEmployeeDashboard

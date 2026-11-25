@@ -13,7 +13,6 @@ const Dashboard = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-    // Fetch Admin Dashboard data
     const fetchDashboard = async () => {
 
         try {
@@ -41,14 +40,12 @@ const Dashboard = () => {
         }
     };
 
-    // Execute when the component loads
     useEffect(() => {
 
         fetchDashboard();
 
     }, []);
 
-    // Format date
     const formatDate = (date) => {
 
         if (!date) return "N/A";
@@ -57,7 +54,6 @@ const Dashboard = () => {
 
     };
 
-    // Display remaining days
     const getDaysText = (days) => {
 
         if (days === 0) {
@@ -76,13 +72,10 @@ const Dashboard = () => {
 
         <div className="app-layout">
 
-            {/* Top navigation */}
-
             <Navbar />
 
             <div className="main-layout">
 
-                {/* Sidebar */}
 
                 <Sidebar />
 
@@ -108,8 +101,6 @@ const Dashboard = () => {
 
                     </div>
 
-                    {/* Loading */}
-
                     {loading && (
 
                         <p className="loading-message">
@@ -117,8 +108,6 @@ const Dashboard = () => {
                         </p>
 
                     )}
-
-                    {/* Error */}
 
                     {!loading && error && (
 
@@ -128,13 +117,10 @@ const Dashboard = () => {
 
                     )}
 
-                    {/* Dashboard content */}
-
                     {!loading && !error && dashboard && (
 
                         <>
 
-                            {/* ASSET STATISTICS */}
 
                             <section className="dashboard-section">
 
@@ -188,7 +174,6 @@ const Dashboard = () => {
 
                             </section>
 
-                            {/* LICENSE STATISTICS */}
 
                             <section className="dashboard-section">
 
@@ -220,8 +205,6 @@ const Dashboard = () => {
                                 </div>
 
                             </section>
-
-                            {/* UPCOMING WARRANTY EXPIRIES */}
 
                             <section className="dashboard-section">
 
@@ -285,7 +268,6 @@ const Dashboard = () => {
 
                             </section>
 
-                            {/* UPCOMING LICENSE EXPIRIES */}
 
                             <section className="dashboard-section">
 
@@ -346,8 +328,6 @@ const Dashboard = () => {
                                 )}
 
                             </section>
-
-                            {/* EXPIRED LICENSES */}
 
                             <section className="dashboard-section">
 

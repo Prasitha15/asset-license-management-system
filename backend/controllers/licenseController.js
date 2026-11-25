@@ -1,7 +1,6 @@
 
 const { db } = require("../config/db");
 
-// Validate date
 function isValidDate(value) {
     if (typeof value !== "string" ||
         !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
@@ -14,7 +13,6 @@ function isValidDate(value) {
         date.toISOString().slice(0, 10) === value;
 }
 
-// Audit helper
 async function writeAudit(
     connection,
     userId,
@@ -37,8 +35,6 @@ async function writeAudit(
     );
 }
 
-
-// 1. ADD LICENSE
 const addLicense = async (req, res) => {
     const {
         software_name,
@@ -112,8 +108,6 @@ const addLicense = async (req, res) => {
     }
 };
 
-
-// 2. GET ALL LICENSES
 const getLicenses = async (req, res) => {
     try {
         const [licenses] = await db.execute(
@@ -156,8 +150,6 @@ const getLicenses = async (req, res) => {
     }
 };
 
-
-// 3. GET ONE LICENSE
 const getLicenseById = async (req, res) => {
     try {
         const [licenses] = await db.execute(
@@ -204,9 +196,6 @@ const getLicenseById = async (req, res) => {
         });
     }
 };
-
-
-// 4. UPDATE LICENSE
 const updateLicense = async (req, res) => {
     const allowedFields = [
         "software_name",
@@ -366,8 +355,6 @@ const updateLicense = async (req, res) => {
     }
 };
 
-
-// 5. RETIRE LICENSE
 const retireLicense = async (req, res) => {
     const connection = await db.getConnection();
 
@@ -396,8 +383,6 @@ const retireLicense = async (req, res) => {
                 message: "License is already retired"
             });
         }
-
-        // Release all active seats when retiring a license
         await connection.execute(
             `UPDATE license_assignments
              SET released_on = CURRENT_TIMESTAMP
@@ -442,8 +427,6 @@ const retireLicense = async (req, res) => {
     }
 };
 
-
-// 6. ASSIGN LICENSE SEAT
 const assignLicense = async (req, res) => {
     const { employee_id } = req.body;
     const licenseId = req.params.id;
@@ -461,9 +444,6 @@ const assignLicense = async (req, res) => {
 
     try {
         await connection.beginTransaction();
-
-        // Lock license row so concurrent assignments cannot
-        // exceed the seat limit.
         const [licenses] = await connection.execute(
             `SELECT *
              FROM licenses
@@ -501,7 +481,6 @@ const assignLicense = async (req, res) => {
             });
         }
 
-        // Check employee
         const [employees] = await connection.execute(
             `SELECT id, role, is_active
              FROM users
@@ -521,8 +500,6 @@ const assignLicense = async (req, res) => {
                 message: "Employee does not exist or is inactive"
             });
         }
-
-        // Count active seats
         const [seatRows] = await connection.execute(
             `SELECT COUNT(*) AS used_seats
              FROM license_assignments
@@ -541,7 +518,6 @@ const assignLicense = async (req, res) => {
             });
         }
 
-        // Check duplicate active assignment
         const [existing] = await connection.execute(
             `SELECT id
              FROM license_assignments
@@ -607,8 +583,6 @@ const assignLicense = async (req, res) => {
     }
 };
 
-
-// 7. RELEASE LICENSE SEAT
 const releaseLicense = async (req, res) => {
     const { employee_id } = req.body;
     const licenseId = req.params.id;
@@ -696,9 +670,6 @@ const releaseLicense = async (req, res) => {
         connection.release();
     }
 };
-
-
-// 8. EMPLOYEE'S OWN LICENSES
 const getMyLicenses = async (req, res) => {
     try {
         const [licenses] = await db.execute(
@@ -735,8 +706,6 @@ const getMyLicenses = async (req, res) => {
         });
     }
 };
-
-
 module.exports = {
     addLicense,
     getLicenses,

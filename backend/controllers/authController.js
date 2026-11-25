@@ -3,19 +3,16 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const { db } = require("../config/db");
 
-// LOGIN
 const login = async (req, res) => {
     try {
         const { email, password } = req.body;
 
-        // Validate input
         if (!email || !password) {
             return res.status(400).json({
                 message: "Email and password are required"
             });
         }
 
-        // Find user using email
         const [users] = await db.execute(
             "SELECT id, name, email, password_hash, role, is_active FROM users WHERE email = ?",
             [email]
@@ -28,15 +25,12 @@ const login = async (req, res) => {
         }
 
         const user = users[0];
-
-        // Check whether account is active
         if (!user.is_active) {
             return res.status(403).json({
                 message: "Your account is inactive. Contact Admin."
             });
         }
 
-        // Compare entered password with hashed password
         const passwordMatch = await bcrypt.compare(
             password,
             user.password_hash
@@ -48,7 +42,6 @@ const login = async (req, res) => {
             });
         }
 
-        // Generate JWT
         const token = jwt.sign(
             {
                 userId: user.id,
@@ -60,7 +53,6 @@ const login = async (req, res) => {
             }
         );
 
-        // Store JWT in HttpOnly cookie
         res.cookie("token", token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
@@ -87,8 +79,6 @@ const login = async (req, res) => {
     }
 };
 
-
-// LOGOUT
 const logout = (req, res) => {
 
     res.clearCookie("token", {
@@ -102,8 +92,6 @@ const logout = (req, res) => {
     });
 };
 
-
-// GET CURRENT LOGGED-IN USER
 const getCurrentUser = async (req, res) => {
     try {
         const [users] = await db.execute(
@@ -131,8 +119,6 @@ const getCurrentUser = async (req, res) => {
         });
     }
 };
-
-
 module.exports = {
     login,
     logout,

@@ -12,9 +12,6 @@ function Issues() {
     const [error, setError] = useState("");
     const [updatingId, setUpdatingId] = useState(null);
 
-    // Fetch all reported issues
-
-    
 const fetchIssues = async () => {
     try {
         setLoading(true);
@@ -23,7 +20,6 @@ const fetchIssues = async () => {
 
         console.log("Issues API response:", response.data);
 
-        // Handle both array and object responses
         const data = response.data;
 
         if (Array.isArray(data)) {
@@ -57,7 +53,6 @@ const fetchIssues = async () => {
         fetchIssues();
     }, []);
 
-    // Update issue status
     const handleStatusChange = async (issueId, status) => {
 
         try {
@@ -83,7 +78,6 @@ const fetchIssues = async () => {
         }
     };
 
-    // Priority styling
     const getPriorityClass = (priority) => {
         switch (priority) {
             case "CRITICAL":
@@ -102,8 +96,6 @@ const fetchIssues = async () => {
                 return "";
         }
     };
-
-    // Status styling
     const getStatusClass = (status) => {
         switch (status) {
             case "OPEN":
@@ -151,40 +143,33 @@ const fetchIssues = async () => {
                         </button>
                     </div>
 
-                    {/* Summary Cards */}
+                    <div className="summary-grid">
 
-                    
-<div className="summary-grid">
+                        <SummaryCard
+                            title="Total Issues"
+                            value={issueList.length}
+                            color="#173b65"
+                        />
 
-    <SummaryCard
-        title="Total Issues"
-        value={issueList.length}
-        color="#173b65"
-    />
+                        <SummaryCard
+                            title="Open Issues"
+                            value={issueList.filter(i => i.status === "OPEN").length}
+                            color="#dc3545"
+                        />
 
-    <SummaryCard
-        title="Open Issues"
-        value={issueList.filter(i => i.status === "OPEN").length}
-        color="#dc3545"
-    />
+                        <SummaryCard
+                            title="In Progress"
+                            value={issueList.filter(i => i.status === "IN_PROGRESS").length}
+                            color="#f0ad4e"
+                        />
 
-    <SummaryCard
-        title="In Progress"
-        value={issueList.filter(i => i.status === "IN_PROGRESS").length}
-        color="#f0ad4e"
-    />
+                        <SummaryCard
+                            title="Resolved"
+                            value={issueList.filter(i => i.status === "RESOLVED").length}
+                            color="#198754"
+                        />
 
-    <SummaryCard
-        title="Resolved"
-        value={issueList.filter(i => i.status === "RESOLVED").length}
-        color="#198754"
-    />
-
-</div>
-
-
-                    {/* Issues Table */}
-
+                    </div>
                     <div className="table-container">
 
                         <h2>Reported Issues</h2>

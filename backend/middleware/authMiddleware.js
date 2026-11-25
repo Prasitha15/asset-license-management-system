@@ -4,7 +4,6 @@ const { db } = require("../config/db");
 
 const verifyToken = async (req, res, next) => {
     try {
-        // Get token from HttpOnly cookie
         const token = req.cookies.token;
 
         if (!token) {
@@ -13,13 +12,10 @@ const verifyToken = async (req, res, next) => {
             });
         }
 
-        // Verify JWT signature and expiry
         const decoded = jwt.verify(
             token,
             process.env.JWT_SECRET
         );
-
-        // Check whether user still exists and is active
         const [users] = await db.execute(
             `SELECT id, role, is_active
              FROM users
@@ -32,8 +28,6 @@ const verifyToken = async (req, res, next) => {
                 message: "Account is inactive or does not exist"
             });
         }
-
-        // Use current database role, not just the token role
         req.user = {
             userId: users[0].id,
             role: users[0].role
@@ -71,8 +65,6 @@ const allowRoles = (...roles) => {
         next();
     };
 };
-
-
 module.exports = {
     verifyToken,
     allowRoles

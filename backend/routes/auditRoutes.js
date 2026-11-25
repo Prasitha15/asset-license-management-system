@@ -14,7 +14,6 @@ const {
 
 router.use(verifyToken);
 
-// Only Admin can view audit logs
 router.get(
     "/",
     allowRoles("ADMIN"),

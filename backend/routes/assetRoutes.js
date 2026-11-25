@@ -20,14 +20,11 @@ const {
     getAssetHistory
 } = require("../controllers/assetController");
 
-// All asset routes require login
 router.use(verifyToken);
 
-// Admin and Employee can view their permitted assets
 router.get("/", getAssets);
 router.get("/:id", getAssetById);
 
-// Only Admin can manage assets
 router.post(
     "/",
     allowRoles("ADMIN"),
@@ -45,8 +42,6 @@ router.patch(
     allowRoles("ADMIN"),
     retireAsset
 );
-
-// Only Admin can assign or return assets
 router.post(
     "/:id/assign",
     allowRoles("ADMIN"),
@@ -59,7 +54,6 @@ router.post(
     returnAsset
 );
 
-// Only Admin can view complete assignment history
 router.get(
     "/:id/history",
     allowRoles("ADMIN"),

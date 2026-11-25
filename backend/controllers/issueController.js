@@ -1,7 +1,6 @@
 
 const { db } = require("../config/db");
 
-// 1. EMPLOYEE: REPORT AN ISSUE
 const reportIssue = async (req, res) => {
     try {
         const {
@@ -54,7 +53,6 @@ const reportIssue = async (req, res) => {
             });
         }
 
-        // Verify that the asset is assigned to this employee
         const [assignments] = await db.execute(
             `SELECT id
              FROM asset_assignments
@@ -96,9 +94,6 @@ const reportIssue = async (req, res) => {
         });
     }
 };
-
-
-// 2. EMPLOYEE: VIEW OWN ISSUES
 const getMyIssues = async (req, res) => {
     try {
         const employeeId = req.user.userId;
@@ -127,9 +122,6 @@ const getMyIssues = async (req, res) => {
         });
     }
 };
-
-
-// 3. ADMIN: VIEW ALL ISSUES
 
 const getAllIssues = async (req, res) => {
     try {
@@ -178,9 +170,6 @@ const getAllIssues = async (req, res) => {
     }
 };
 
-
-
-// 4. ADMIN: UPDATE ISSUE STATUS
 const updateIssueStatus = async (req, res) => {
     try {
         const { id } = req.params;
@@ -225,8 +214,6 @@ const updateIssueStatus = async (req, res) => {
     }
 };
 
-
-// EXPORT ALL FOUR FUNCTIONS
 module.exports = {
     reportIssue,
     getMyIssues,

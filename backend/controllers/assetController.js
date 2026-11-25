@@ -1,7 +1,6 @@
 
 const { db } = require("../config/db");
 
-// Helper: validate date format and actual calendar date
 function isValidDate(value) {
     if (typeof value !== "string" ||
         !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
@@ -14,7 +13,6 @@ function isValidDate(value) {
         date.toISOString().slice(0, 10) === value;
 }
 
-// Helper: validate asset details
 function validateAsset(data, isUpdate = false) {
     const requiredFields = [
         "asset_tag",
@@ -67,8 +65,6 @@ function validateAsset(data, isUpdate = false) {
     return null;
 }
 
-
-// Helper: write audit log inside a transaction
 async function writeAudit(
     connection,
     userId,
@@ -93,8 +89,6 @@ async function writeAudit(
     );
 }
 
-
-// 1. ADD ASSET
 const addAsset = async (req, res) => {
     const {
         asset_tag,
@@ -153,8 +147,6 @@ const addAsset = async (req, res) => {
     }
 };
 
-
-// 2. GET ALL ASSETS
 const getAssets = async (req, res) => {
     try {
         let query;
@@ -175,7 +167,6 @@ const getAssets = async (req, res) => {
                 WHERE 1 = 1
             `;
         } else {
-            // Employee can view only their own assigned assets
             query = `
                 SELECT
                     a.*,
@@ -192,7 +183,6 @@ const getAssets = async (req, res) => {
             params.push(req.user.userId);
         }
 
-        // Search
         const { search, status, type } = req.query;
 
         if (req.user.role === "ADMIN" && search) {
@@ -215,7 +205,6 @@ const getAssets = async (req, res) => {
             );
         }
 
-        // Filter by status
         if (req.user.role === "ADMIN" && status) {
             const allowedStatuses = [
                 "AVAILABLE",
@@ -235,7 +224,6 @@ const getAssets = async (req, res) => {
             params.push(status);
         }
 
-        // Filter by type
         if (req.user.role === "ADMIN" && type) {
             query += " AND a.type = ?";
             params.push(type);
@@ -259,8 +247,6 @@ const getAssets = async (req, res) => {
     }
 };
 
-
-// 3. GET ONE ASSET
 const getAssetById = async (req, res) => {
     const assetId = req.params.id;
 
@@ -287,7 +273,6 @@ const getAssetById = async (req, res) => {
 
         const asset = assets[0];
 
-        // Employees may view only assets currently assigned to them
         if (
             req.user.role === "EMPLOYEE" &&
             asset.status !== "ASSIGNED"
@@ -316,7 +301,6 @@ const getAssetById = async (req, res) => {
             }
         }
 
-        // Admin can view assignment history
         if (req.user.role === "ADMIN") {
             const [history] = await db.execute(
                 `SELECT
@@ -352,8 +336,6 @@ const getAssetById = async (req, res) => {
     }
 };
 
-
-// 4. UPDATE ASSET
 const updateAsset = async (req, res) => {
     const assetId = req.params.id;
 
@@ -456,8 +438,6 @@ const updateAsset = async (req, res) => {
     }
 };
 
-
-// 5. RETIRE ASSET
 const retireAsset = async (req, res) => {
     const assetId = req.params.id;
 
@@ -535,9 +515,6 @@ const retireAsset = async (req, res) => {
         });
     }
 };
-
-
-// 6. ASSIGN ASSET
 const assignAsset = async (req, res) => {
     const { employee_id } = req.body;
     const assetId = req.params.id;
@@ -554,7 +531,6 @@ const assignAsset = async (req, res) => {
     try {
         await connection.beginTransaction();
 
-        // Lock asset row to prevent simultaneous assignment
         const [assets] = await connection.execute(
             "SELECT * FROM assets WHERE id = ? FOR UPDATE",
             [assetId]
@@ -569,8 +545,6 @@ const assignAsset = async (req, res) => {
         }
 
         const asset = assets[0];
-
-        // Only AVAILABLE assets can be assigned
         if (asset.status !== "AVAILABLE") {
             await connection.rollback();
 
@@ -579,7 +553,6 @@ const assignAsset = async (req, res) => {
             });
         }
 
-        // Check employee
         const [employees] = await connection.execute(
             `SELECT id, name, role, is_active
              FROM users
@@ -600,7 +573,6 @@ const assignAsset = async (req, res) => {
             });
         }
 
-        // Create assignment record
         await connection.execute(
             `INSERT INTO asset_assignments
             (asset_id, user_id, assigned_by)
@@ -612,7 +584,6 @@ const assignAsset = async (req, res) => {
             ]
         );
 
-        // Update asset status
         await connection.execute(
             "UPDATE assets SET status = 'ASSIGNED' WHERE id = ?",
             [assetId]
@@ -657,8 +628,6 @@ const assignAsset = async (req, res) => {
     }
 };
 
-
-// 7. RETURN ASSET
 const returnAsset = async (req, res) => {
     const assetId = req.params.id;
 
@@ -667,7 +636,6 @@ const returnAsset = async (req, res) => {
     try {
         await connection.beginTransaction();
 
-        // Lock asset
         const [assets] = await connection.execute(
             "SELECT * FROM assets WHERE id = ? FOR UPDATE",
             [assetId]
@@ -691,7 +659,6 @@ const returnAsset = async (req, res) => {
             });
         }
 
-        // Find current assignment
         const [assignments] = await connection.execute(
             `SELECT * FROM asset_assignments
              WHERE asset_id = ?
@@ -710,7 +677,6 @@ const returnAsset = async (req, res) => {
 
         const assignment = assignments[0];
 
-        // Close assignment record
         await connection.execute(
             `UPDATE asset_assignments
              SET returned_on = CURRENT_TIMESTAMP,
@@ -719,7 +685,6 @@ const returnAsset = async (req, res) => {
             [req.user.userId, assignment.id]
         );
 
-        // Mark asset available
         await connection.execute(
             "UPDATE assets SET status = 'AVAILABLE' WHERE id = ?",
             [assetId]
@@ -760,8 +725,6 @@ const returnAsset = async (req, res) => {
     }
 };
 
-
-// 8. GET ASSET ASSIGNMENT HISTORY
 const getAssetHistory = async (req, res) => {
     const assetId = req.params.id;
 
@@ -809,7 +772,6 @@ const getAssetHistory = async (req, res) => {
         });
     }
 };
-
 
 module.exports = {
     addAsset,

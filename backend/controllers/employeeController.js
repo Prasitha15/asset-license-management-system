@@ -2,7 +2,6 @@
 const bcrypt = require("bcrypt");
 const { db } = require("../config/db");
 
-// Audit helper
 async function writeAudit(
     connection,
     userId,
@@ -24,9 +23,6 @@ async function writeAudit(
         ]
     );
 }
-
-
-// 1. CREATE EMPLOYEE
 const createEmployee = async (req, res) => {
     const { name, email, password } = req.body;
 
@@ -90,8 +86,6 @@ const createEmployee = async (req, res) => {
     }
 };
 
-
-// 2. GET ALL EMPLOYEES
 const getEmployees = async (req, res) => {
     try {
         const [employees] = await db.execute(
@@ -133,8 +127,6 @@ const getEmployees = async (req, res) => {
     }
 };
 
-
-// 3. GET ONE EMPLOYEE
 const getEmployeeById = async (req, res) => {
     try {
         const [employees] = await db.execute(
@@ -170,8 +162,6 @@ const getEmployeeById = async (req, res) => {
     }
 };
 
-
-// 4. UPDATE EMPLOYEE DETAILS
 const updateEmployee = async (req, res) => {
     const { name, email } = req.body;
 
@@ -247,8 +237,6 @@ const updateEmployee = async (req, res) => {
     }
 };
 
-
-// 5. DEACTIVATE EMPLOYEE / EMPLOYEE EXIT
 const deactivateEmployee = async (req, res) => {
     const employeeId = Number(req.params.id);
 
@@ -294,13 +282,10 @@ const deactivateEmployee = async (req, res) => {
             });
         }
 
-        // 1. Deactivate employee
         await connection.execute(
             "UPDATE users SET is_active = FALSE WHERE id = ?",
             [employeeId]
         );
-
-        // 2. Release all active software licenses
         const [licenseResult] = await connection.execute(
             `UPDATE license_assignments
              SET released_on = CURRENT_TIMESTAMP
@@ -309,7 +294,6 @@ const deactivateEmployee = async (req, res) => {
             [employeeId]
         );
 
-        // 3. Find currently assigned hardware
         const [assignedAssets] = await connection.execute(
             `SELECT
                 aa.id AS assignment_id,
@@ -323,7 +307,6 @@ const deactivateEmployee = async (req, res) => {
             [employeeId]
         );
 
-        // 4. Create recovery records
         for (const asset of assignedAssets) {
             await connection.execute(
                 `INSERT INTO employee_recovery
@@ -336,7 +319,6 @@ const deactivateEmployee = async (req, res) => {
             );
         }
 
-        // 5. Record audit event
         await writeAudit(
             connection,
             req.user.userId,
@@ -372,8 +354,6 @@ const deactivateEmployee = async (req, res) => {
     }
 };
 
-
-// 6. GET PENDING HARDWARE RECOVERY
 const getPendingRecovery = async (req, res) => {
     try {
         const [records] = await db.execute(
@@ -411,8 +391,6 @@ const getPendingRecovery = async (req, res) => {
     }
 };
 
-
-// 7. COMPLETE HARDWARE RECOVERY
 const completeRecovery = async (req, res) => {
     const recoveryId = Number(req.params.recoveryId);
 
@@ -427,7 +405,6 @@ const completeRecovery = async (req, res) => {
     try {
         await connection.beginTransaction();
 
-        // Lock recovery record
         const [recoveries] = await connection.execute(
             `SELECT *
              FROM employee_recovery
@@ -453,8 +430,6 @@ const completeRecovery = async (req, res) => {
                 message: "Asset is already recovered"
             });
         }
-
-        // Lock asset record
         const [assets] = await connection.execute(
             `SELECT *
              FROM assets
@@ -470,8 +445,6 @@ const completeRecovery = async (req, res) => {
                 message: "Asset not found"
             });
         }
-
-        // Find the active assignment
         const [assignments] = await connection.execute(
             `SELECT *
              FROM asset_assignments
@@ -493,7 +466,6 @@ const completeRecovery = async (req, res) => {
             });
         }
 
-        // Close the assignment
         await connection.execute(
             `UPDATE asset_assignments
              SET returned_on = CURRENT_TIMESTAMP,
@@ -504,8 +476,6 @@ const completeRecovery = async (req, res) => {
                 assignments[0].id
             ]
         );
-
-        // Make hardware available again
         await connection.execute(
             `UPDATE assets
              SET status = 'AVAILABLE'
@@ -513,7 +483,6 @@ const completeRecovery = async (req, res) => {
             [recovery.asset_id]
         );
 
-        // Mark recovery complete
         await connection.execute(
             `UPDATE employee_recovery
              SET status = 'RECOVERED',
@@ -554,7 +523,6 @@ const completeRecovery = async (req, res) => {
         connection.release();
     }
 };
-
 
 module.exports = {
     createEmployee,

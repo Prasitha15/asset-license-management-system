@@ -22,7 +22,6 @@ async function createAdmin() {
             );
         }
 
-        // Check whether Admin already exists
         const [existingUsers] = await db.execute(
             "SELECT id FROM users WHERE email = ?",
             [email.trim().toLowerCase()]
@@ -32,11 +31,8 @@ async function createAdmin() {
             console.log("Admin account already exists.");
             return;
         }
-
-        // Hash password
         const hashedPassword = await bcrypt.hash(password, 12);
 
-        // Insert Admin
         await db.execute(
             `INSERT INTO users
             (name, email, password_hash, role)

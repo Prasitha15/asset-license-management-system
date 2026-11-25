@@ -20,10 +20,8 @@ const {
 
 router.use(verifyToken);
 
-// Employee's own licenses
 router.get("/my", allowRoles("EMPLOYEE"), getMyLicenses);
 
-// Admin license management
 router.get("/", allowRoles("ADMIN"), getLicenses);
 
 router.post("/", allowRoles("ADMIN"), addLicense);

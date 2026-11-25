@@ -2,8 +2,6 @@
 const { db } = require("../config/db");
 const getAlerts = async (req, res) => {
     try {
-
-        // 1. Hardware warranty alerts
         const [warrantyAlerts] = await db.query(`
             SELECT
                 id,
@@ -26,9 +24,6 @@ const getAlerts = async (req, res) => {
             AND status != 'Retired'
         `);
 
-
-        // Convert hardware records into alert objects
-
         const hardwareAlerts = warrantyAlerts.map(asset => ({
             alert_type: "HARDWARE_WARRANTY",
             record_id: asset.id,
@@ -41,8 +36,6 @@ const getAlerts = async (req, res) => {
                 : "NORMAL"
         }));
 
-
-        // 2. Upcoming software license alerts
         const [licenseAlerts] = await db.query(`
             SELECT
                 id,
@@ -76,8 +69,6 @@ const getAlerts = async (req, res) => {
                 : "NORMAL"
         }));
 
-
-        // 3. Already expired software licenses
         const [expiredLicenses] = await db.query(`
             SELECT
                 id,
@@ -107,8 +98,6 @@ const getAlerts = async (req, res) => {
             urgency: "CRITICAL"
         }));
 
-
-        // 4. Combine all alerts
         const allAlerts = [
             ...hardwareAlerts,
             ...upcomingLicenseAlerts,
@@ -116,7 +105,6 @@ const getAlerts = async (req, res) => {
         ];
 
 
-        // 5. Sort alerts by urgency and expiry date
         const urgencyOrder = {
             CRITICAL: 1,
             HIGH: 2,
@@ -125,7 +113,6 @@ const getAlerts = async (req, res) => {
 
         allAlerts.sort((a, b) => {
 
-            // First sort by urgency
             const urgencyDifference =
                 urgencyOrder[a.urgency] - urgencyOrder[b.urgency];
 
@@ -133,7 +120,6 @@ const getAlerts = async (req, res) => {
                 return urgencyDifference;
             }
 
-            // Then sort by expiry date
             return new Date(a.expiry_date) - new Date(b.expiry_date);
         });
 

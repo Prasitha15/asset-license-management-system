@@ -94,7 +94,6 @@ CREATE TABLE asset_assignments (
 
     returned_by INT NULL,
 
-    -- Allows only one active assignment per asset
     active_asset_id INT
         GENERATED ALWAYS AS (
             CASE
@@ -174,8 +173,6 @@ CREATE TABLE license_assignments (
 
     released_on TIMESTAMP NULL,
 
-    -- Prevents duplicate active assignment of the same
-    -- license to the same employee
     active_user_id INT
         GENERATED ALWAYS AS (
             CASE

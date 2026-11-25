@@ -5,16 +5,12 @@ import { useAuth } from "../../context/AuthContext";
 const Login = () => {
 
     const navigate = useNavigate();
-
     const { login } = useAuth();
-
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
 
-    // Handle login form submission
     const handleLogin = async (e) => {
 
         e.preventDefault();
@@ -26,7 +22,6 @@ const Login = () => {
 
             const loggedInUser = await login(email, password);
 
-            // Redirect based on the role
             if (loggedInUser.role === "ADMIN") {
 
                 navigate("/admin");
@@ -100,8 +95,6 @@ const Login = () => {
                         />
 
                     </div>
-
-                    {/* Display error message */}
 
                     {error && (
 
