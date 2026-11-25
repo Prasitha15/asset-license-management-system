@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import Navbar from "../../components/Navbar";
 import Sidebar from "../../components/Sidebar";
@@ -8,6 +7,7 @@ function PendingRecovery() {
   const [recoveries, setRecoveries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
+  const [processingId, setProcessingId] = useState(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
@@ -24,16 +24,13 @@ function PendingRecovery() {
         "/employees/recovery/pending"
       );
 
-      const data =
-        response.data.recoveries || response.data;
+      const data = response.data.recoveries || [];
 
-      setRecoveries(
-        Array.isArray(data) ? data : []
-      );
+      setRecoveries(Array.isArray(data) ? data : []);
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        "Unable to load pending recovery records."
+          "Unable to load pending recovery records."
       );
     } finally {
       setLoading(false);
@@ -41,16 +38,22 @@ function PendingRecovery() {
   };
 
   const handleCompleteRecovery = async (recoveryId) => {
-    if (
-      !window.confirm(
-        "Confirm that the physical asset has been collected?"
-      )
-    ) {
+    if (!recoveryId) {
+      setError("Recovery ID is missing. Please refresh the page.");
+      return;
+    }
+
+    const confirmed = window.confirm(
+      "Confirm that the physical asset has been collected?"
+    );
+
+    if (!confirmed) {
       return;
     }
 
     try {
       setActionLoading(true);
+      setProcessingId(recoveryId);
       setError("");
       setMessage("");
 
@@ -64,19 +67,28 @@ function PendingRecovery() {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-        "Unable to complete asset recovery."
+          "Unable to complete asset recovery."
       );
     } finally {
       setActionLoading(false);
+      setProcessingId(null);
     }
   };
 
   const formatDate = (date) => {
-    if (!date) return "-";
-    return new Date(date).toLocaleDateString("en-IN");
+    if (!date) {
+      return "-";
+    }
+
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      return "-";
+    }
+
+    return parsedDate.toLocaleDateString("en-IN");
   };
 
- 
   return (
     <div className="app-layout">
       <Navbar />
@@ -88,19 +100,33 @@ function PendingRecovery() {
           <div className="page-heading">
             <div>
               <h2>Pending Asset Recovery</h2>
+
               <p>
-                Track hardware assets that must be collected from
-                deactivated employees.
+                Track hardware assets that must be collected
+                from deactivated employees.
               </p>
             </div>
 
-            <button className="refresh-button" onClick={fetchRecoveries}>
+            <button
+              className="refresh-button"
+              onClick={fetchRecoveries}
+              disabled={loading || actionLoading}
+            >
               Refresh
             </button>
           </div>
 
-          {error && <div className="error-message">{error}</div>}
-          {message && <div className="success-message">{message}</div>}
+          {error && (
+            <div className="error-message">
+              {error}
+            </div>
+          )}
+
+          {message && (
+            <div className="success-message">
+              {message}
+            </div>
+          )}
 
           <section className="details-section">
             <h3>Recovery Records</h3>
@@ -130,45 +156,71 @@ function PendingRecovery() {
                   </thead>
 
                   <tbody>
-                    {recoveries.map((record) => (
-                      <tr key={record.id}>
-                        <td>{record.employee_name || "-"}</td>
-                        <td>{record.employee_email || "-"}</td>
-                        <td>{record.asset_tag || "-"}</td>
-                        <td>{record.type || record.asset_type || "-"}</td>
-                        <td>
-                          {[record.brand, record.model]
-                            .filter(Boolean)
-                            .join(" ") || "-"}
-                        </td>
-                        <td>
-                          {formatDate(
-                            record.deactivated_at || record.created_at
-                          )}
-                        </td>
-                        <td>
-                          <span className="status-badge status-repair">
-                            {record.status || "PENDING"}
-                          </span>
-                        </td>
-                        <td>
-                          <button
-                            className="primary-button"
-                            disabled={
-                              actionLoading ||
-                              record.status === "RECOVERED"
-                            }
-                            onClick={() =>
-                              handleCompleteRecovery(record.id)
-                            }
-                          >
-                            {actionLoading
-                              ? "Processing..."
-                              : "Mark as Recovered"}
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
+                    {recoveries.map((record) => {
+                      const recoveryId = record.recovery_id;
+                      const status = record.recovery_status;
+
+                      return (
+                        <tr key={recoveryId}>
+                          <td>
+                            {record.employee_name || "-"}
+                          </td>
+
+                          <td>
+                            {record.employee_email || "-"}
+                          </td>
+
+                          <td>
+                            {record.asset_tag || "-"}
+                          </td>
+
+                          <td>
+                            {record.asset_type || "-"}
+                          </td>
+
+                          <td>
+                            {[
+                              record.brand,
+                              record.model
+                            ]
+                              .filter(Boolean)
+                              .join(" ") || "-"}
+                          </td>
+
+                          <td>
+                            {formatDate(
+                              record.deactivated_at
+                            )}
+                          </td>
+
+                          <td>
+                            <span className="status-badge status-repair">
+                              {status || "PENDING"}
+                            </span>
+                          </td>
+
+                          <td>
+                            <button
+                              className="primary-button"
+                              disabled={
+                                actionLoading ||
+                                status === "RECOVERED" ||
+                                !recoveryId
+                              }
+                              onClick={() =>
+                                handleCompleteRecovery(
+                                  recoveryId
+                                )
+                              }
+                            >
+                              {processingId === recoveryId
+                                ? "Processing..."
+                                : "Mark as Recovered"}
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -178,7 +230,6 @@ function PendingRecovery() {
       </div>
     </div>
   );
-
 }
 
 export default PendingRecovery;

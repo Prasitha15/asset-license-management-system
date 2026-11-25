@@ -360,20 +360,29 @@ const getPendingRecovery = async (req, res) => {
             `SELECT
                 er.id AS recovery_id,
                 er.status AS recovery_status,
-                er.created_at,
+                er.created_at AS deactivated_at,
+
                 u.id AS employee_id,
                 u.name AS employee_name,
-                u.email,
+                u.email AS employee_email,
+
                 a.id AS asset_id,
                 a.asset_tag,
-                a.type,
+                a.type AS asset_type,
                 a.brand,
                 a.model,
                 a.status AS asset_status
+
              FROM employee_recovery er
-             JOIN users u ON er.employee_id = u.id
-             JOIN assets a ON er.asset_id = a.id
+
+             JOIN users u
+                ON er.employee_id = u.id
+
+             JOIN assets a
+                ON er.asset_id = a.id
+
              WHERE er.status = 'PENDING'
+
              ORDER BY er.created_at ASC`
         );
 
@@ -383,7 +392,10 @@ const getPendingRecovery = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Pending recovery error:", error);
+        console.error(
+            "Pending recovery error:",
+            error
+        );
 
         return res.status(500).json({
             message: "Failed to retrieve pending recoveries"
