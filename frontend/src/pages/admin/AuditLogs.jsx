@@ -41,7 +41,9 @@ function AuditLogs() {
           Math.max(1, Math.ceil(Number(data.total) / limit))
         );
       } else {
-        setTotalPages(1);
+       setTotalPages(
+          Number(data.pagination?.total_pages) || 1
+      );
       }
     } catch (err) {
       setError(
