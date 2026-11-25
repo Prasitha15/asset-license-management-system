@@ -11,7 +11,10 @@ function Assets() {
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
+  const [editingAsset, setEditingAsset] = useState(null);
+  const [editForm, setEditForm] = useState({});
+  const [editLoading, setEditLoading] = useState(false);
+  const [editError, setEditError] = useState("");
   const fetchAssets = async () => {
     try {
       setLoading(true);
@@ -35,6 +38,86 @@ function Assets() {
       setLoading(false);
     }
   };
+  const handleEditClick = (asset) => {
+  setEditingAsset(asset);
+
+  setEditForm({
+    asset_tag: asset.asset_tag || "",
+    type: asset.type || "",
+    brand: asset.brand || "",
+    model: asset.model || "",
+    serial_number: asset.serial_number || "",
+    purchase_date: asset.purchase_date
+      ? String(asset.purchase_date).slice(0, 10)
+      : "",
+    cost: asset.cost ?? "",
+    warranty_expiry: asset.warranty_expiry
+      ? String(asset.warranty_expiry).slice(0, 10)
+      : ""
+  });
+
+  setEditError("");
+};
+
+const handleEditChange = (e) => {
+  const { name, value } = e.target;
+
+  setEditForm((previous) => ({
+    ...previous,
+    [name]: value
+  }));
+};
+
+const handleEditSubmit = async (e) => {
+  e.preventDefault();
+  setEditError("");
+
+  if (
+    !editForm.asset_tag.trim() ||
+    !editForm.type.trim() ||
+    !editForm.brand.trim() ||
+    !editForm.model.trim() ||
+    !editForm.serial_number.trim() ||
+    !editForm.purchase_date ||
+    editForm.cost === "" ||
+    !editForm.warranty_expiry
+  ) {
+    setEditError("Please fill in all fields.");
+    return;
+  }
+
+  if (Number(editForm.cost) < 0 || !Number.isFinite(Number(editForm.cost))) {
+    setEditError("Cost must be a valid non-negative number.");
+    return;
+  }
+
+  if (editForm.warranty_expiry < editForm.purchase_date) {
+    setEditError("Warranty expiry cannot be before purchase date.");
+    return;
+  }
+
+  try {
+    setEditLoading(true);
+
+    const payload = {
+      ...editForm,
+      cost: Number(editForm.cost)
+    };
+
+    await api.put(`/assets/${editingAsset.id}`, payload);
+
+    setEditingAsset(null);
+    await fetchAssets();
+
+  } catch (err) {
+    setEditError(
+      err.response?.data?.message ||
+      "Unable to update asset."
+    );
+  } finally {
+    setEditLoading(false);
+  }
+};
 
   useEffect(() => {
     fetchAssets();
@@ -196,12 +279,20 @@ function Assets() {
                         </td>
 
                         <td>
+                          <div className="action-buttons">
+                              <button
+                                className="secondary-button"
+                                onClick={() => handleEditClick(asset)}
+                              >
+                                Edit
+                              </button>
                           <Link
                             to={`/admin/assets/${asset.id}`}
                             className="view-button"
                           >
                             View
                           </Link>
+                          </div>
                         </td>
                       </tr>
                     ))
@@ -222,7 +313,121 @@ function Assets() {
               Showing {filteredAssets.length} of {assets.length} assets
             </p>
           )}
+          
+          {editingAsset && (
+  <div
+    style={{
+      position: "fixed",
+      inset: 0,
+      background: "rgba(0, 0, 0, 0.5)",
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+      zIndex: 1000,
+      padding: "20px"
+    }}
+  >
+    <div
+      className="form-container"
+      style={{
+        width: "100%",
+        maxWidth: "700px",
+        maxHeight: "90vh",
+        overflowY: "auto",
+        background: "white"
+      }}
+      >
+            <h2>Edit Hardware Asset</h2>
 
+            <form onSubmit={handleEditSubmit}>
+              <div className="form-grid">
+
+                {[
+                  ["asset_tag", "Asset Tag"],
+                  ["type", "Asset Type"],
+                  ["brand", "Brand"],
+                  ["model", "Model"],
+                  ["serial_number", "Serial Number"]
+                ].map(([name, label]) => (
+                  <div className="form-group" key={name}>
+                    <label>{label}</label>
+
+                    <input
+                      type="text"
+                      name={name}
+                      value={editForm[name]}
+                      onChange={handleEditChange}
+                      required
+                    />
+                  </div>
+                ))}
+
+                <div className="form-group">
+                  <label>Purchase Date</label>
+                  <input
+                    type="date"
+                    name="purchase_date"
+                    value={editForm.purchase_date}
+                    onChange={handleEditChange}
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Purchase Cost (₹)</label>
+                  <input
+                    type="number"
+                    name="cost"
+                    min="0"
+                    step="0.01"
+                    value={editForm.cost}
+                    onChange={handleEditChange}
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Warranty Expiry</label>
+                  <input
+                    type="date"
+                    name="warranty_expiry"
+                    min={editForm.purchase_date || undefined}
+                    value={editForm.warranty_expiry}
+                    onChange={handleEditChange}
+                    required
+                  />
+                </div>
+
+              </div>
+
+              {editError && (
+                <div className="error-message">
+                  {editError}
+                </div>
+              )}
+
+              <div className="form-actions">
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => setEditingAsset(null)}
+                  disabled={editLoading}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="primary-button"
+                  disabled={editLoading}
+                >
+                  {editLoading ? "Updating..." : "Update Asset"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
         </main>
       </div>
     </div>
