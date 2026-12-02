@@ -974,3 +974,24 @@ p {
         flex-direction: column;
     }
 }
+
+/* Navbar text color for Admin and Employee */
+.navbar,
+.navbar * {
+    color: white;
+}
+
+.sidebar-heading h3 {
+    color: #ffffff !important;
+}
+
+.details-section button.primary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 140px;
+    min-height: 38px;
+    margin-top: 12px;
+    margin-right: 10px;
+    content: "Return Asset";
+}

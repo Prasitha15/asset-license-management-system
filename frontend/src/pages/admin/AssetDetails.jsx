@@ -339,8 +339,14 @@ function AssetDetails() {
                     onClick={handleReturn}
                     disabled={actionLoading}
                   >
-                    {actionLoading ? "Processing..." : "Return Asset"}
+                    
+                
                   </button>
+                   <button 
+                     className = "primary-button" 
+                     onClick={handleReturn}
+                     disabled={actionLoading}
+                     ></button>
                 </section>
               )}
 

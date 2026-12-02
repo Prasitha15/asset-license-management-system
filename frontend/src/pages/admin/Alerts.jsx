@@ -195,10 +195,7 @@ function Alerts() {
                         </div>
                     )}
 
-                    <p className="form-note">
-                        Alerts are retrieved from the backend.
-                        Items expiring sooner receive higher priority.
-                    </p>
+
 
                 </main>
 

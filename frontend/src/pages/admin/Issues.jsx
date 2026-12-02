@@ -168,6 +168,7 @@ const fetchIssues = async () => {
                             value={issueList.filter(i => i.status === "RESOLVED").length}
                             color="#198754"
                         />
+                        
 
                     </div>
                     <div className="table-container">
@@ -279,10 +280,6 @@ const fetchIssues = async () => {
 
                                                         <option value="RESOLVED">
                                                             Resolved
-                                                        </option>
-
-                                                        <option value="CLOSED">
-                                                            Closed
                                                         </option>
 
                                                     </select>

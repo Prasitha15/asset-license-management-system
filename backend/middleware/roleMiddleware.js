@@ -1,4 +1,4 @@
-
+/*
 const allowRoles = (...allowedRoles) => {
 
     return (req, res, next) => {
@@ -19,4 +19,4 @@ const allowRoles = (...allowedRoles) => {
     };
 };
 
-module.exports = allowRoles;
+module.exports = allowRoles;*/

@@ -129,10 +129,10 @@ const Dashboard = () => {
                                 <div className="summary-grid">
 
                                     <SummaryCard
-                                        title="Total Assets"
-                                        value={dashboard.assets?.total_assets}
-                                        description="All registered assets"
-                                        color="#173b65"
+                                        title="Retired"
+                                        value={dashboard.assets?.retired_assets}
+                                        description="No longer in use"
+                                        color="#64748b"
                                     />
 
                                     <SummaryCard
@@ -140,13 +140,6 @@ const Dashboard = () => {
                                         value={dashboard.assets?.available_assets}
                                         description="Ready for assignment"
                                         color="#16a34a"
-                                    />
-
-                                    <SummaryCard
-                                        title="Assigned"
-                                        value={dashboard.assets?.assigned_assets}
-                                        description="Currently assigned"
-                                        color="#2563eb"
                                     />
 
                                     <SummaryCard
@@ -163,11 +156,18 @@ const Dashboard = () => {
                                         color="#dc2626"
                                     />
 
+                                     <SummaryCard
+                                        title="Assigned"
+                                        value={dashboard.assets?.assigned_assets}
+                                        description="Currently assigned"
+                                        color="#2563eb"
+                                    />
+
                                     <SummaryCard
-                                        title="Retired"
-                                        value={dashboard.assets?.retired_assets}
-                                        description="No longer in use"
-                                        color="#64748b"
+                                        title="Total Assets"
+                                        value={dashboard.assets?.total_assets}
+                                        description="All registered assets"
+                                        color="#173b65"
                                     />
 
                                 </div>
